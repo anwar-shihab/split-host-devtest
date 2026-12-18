@@ -62,6 +62,23 @@ Sizing formula: see lanes-and-golden-data.md section 7 (it keeps 20 percent head
 - No rsync or rrsync. A second parser widens the surface. Code sync reuses the pack upload path.
 - Honesty about the boundary: an allowlist that includes `bash` or `sh` is cosmetic. The real boundary is the container and the forced command.
 
+### Admin channel (unattended test device)
+
+TEST_DEVICE is often parked somewhere nobody can reach physically. Then the DEV_SERVER agent must be able to maintain it without a person at the keyboard. Use two separate channels:
+
+| Channel | Account | Used for | Not used for |
+|---|---|---|---|
+| Job channel | unprivileged dispatcher user, forced command | every test job and lane (so everything is validated and logged) | deploys, admin |
+| Admin channel | separate key-only admin account, passwordless sudo, reachable only over the mesh VPN from DEV_SERVER | deploying dispatcher code, loading or patching images, config, health checks, maintenance | running tests (tests always go through the job channel) |
+
+Rules for the admin channel:
+
+- It exists only with the user's explicit authorization, recorded in the decision register. Never give the user steps to run at the device once it exists.
+- Before any change on the device, back up what you replace (in the admin user's home) and verify checksums after. Deploy the device side of a protocol change before, or together with, the dispatcher side.
+- Never reboot an unattended device unless it can come back by itself. A disk encrypted with a passphrase-only key stops at the unlock prompt. Either enroll a TPM/automatic unlock (a user decision: it weakens protection if the device is stolen) or treat a reboot as needing a person.
+- Check that the VPN daemon and SSH server start at boot, that no automatic update reboots are scheduled, and that sleep is inhibited on AC power.
+- Log every admin action (what, when, backup path) in the decision log.
+
 ## Isolation model
 
 - Rootless Podman: no root daemon, runs without sudo, Docker-compatible CLI. Same image digest on both hosts.

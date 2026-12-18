@@ -74,6 +74,9 @@ Each phase: goal, steps, verification, rollback. Finish and verify a phase befor
 
 ## 2. Decision register
 
+Add to the table below: **Admin channel to TEST_DEVICE** (default: none; chosen when the device is unattended: key-only admin account used only by the DEV_SERVER agent for deploys and maintenance, tests still via the job channel) and **Automatic disk unlock** (default: off; needed if the unattended device must survive reboots).
+
+
 Ask the user for each row before the dependent phase; record the answer in the decisions doc.
 
 | Decision | Default recommendation | Chosen in this setup |

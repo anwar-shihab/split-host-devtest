@@ -48,7 +48,17 @@ Claude Code picks it up automatically. It triggers when you ask where a test sho
 
 ## Binding it to your own machines
 
-The skill uses placeholders (`DEV_SERVER`, `TEST_DEVICE`, `BASE_ENV`, `LANE`). Keep the concrete details of your setup in a separate **private** skill or `CLAUDE.md` that says "this environment implements split-host-devtest" and maps each placeholder to your host names, dispatcher path, commands and current status. Keep that file out of any public repo.
+The skill uses placeholders:
+
+| Placeholder | Fill in |
+|---|---|
+| `DEV_SERVER` | Your always-on dev machine: host name, user, where worktrees live |
+| `TEST_DEVICE` | Your test machine: VPN host name, SSH user, forced-command path |
+| `BASE_ENV` | The environment whose database is the source of truth for the golden copy |
+| `LANE` | Your naming scheme for per-branch benches |
+| Dispatcher | Path and usage of your dispatcher script, config file, decision log, artifact folder |
+
+ Keep the concrete details of your setup in a separate **private** skill or `CLAUDE.md` that says "this environment implements split-host-devtest" and maps each placeholder to your host names, dispatcher path, commands and current status. Keep that file out of any public repo.
 
 ## Status
 

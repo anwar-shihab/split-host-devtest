@@ -16,7 +16,8 @@ Disposable test benches are slow and eat disk. Most of their time goes into rest
 - runs one long-lived **lane** (bench) per feature branch, so many features can be tested in parallel;
 - drives everything from the dev session through **one restricted SSH forced command** (a fixed verb list, no shell, no public ports);
 - treats copies of real business data carefully: egress gating, hardening after restore, no network inside data containers, encryption at rest, and explicitly recorded decisions;
-- keeps tests as code, with an evidence trail (commit, lane, image, golden fingerprint, JUnit, screenshots).
+- keeps tests as code, with an evidence trail (commit, lane, image, golden fingerprint, JUnit, screenshots);
+- separates projects on the test device (own image, golden copy, data rules and folders per project) and records every bench in an append-only ledger: why it was created, what was tested on it, and when it was torn down.
 
 ## Contents
 
@@ -29,6 +30,7 @@ Disposable test benches are slow and eat disk. Most of their time goes into rest
 | `references/security-and-data.md` | Threat model, forced-command design, egress, data at rest, hardening, LLM data flow, anonymisation. |
 | `references/sizing-and-performance.md` | Measuring, time sinks, RAM and disk budgets, dev-server safety, laptop specifics, pilot gate. |
 | `references/rollout-and-decisions.md` | Phased setup from scratch, decision register, operating rules, lessons learned. |
+| `references/projects-and-ledger.md` | Several projects on one device: project profiles, folder layout, naming, and an append-only ledger of every bench (why it was created, what was tested, when it was torn down). |
 
 ## Install
 

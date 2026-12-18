@@ -1,6 +1,6 @@
 ---
 name: split-host-devtest
-description: Architecture and operating rules for developing on an always-on DEV_SERVER (cloud VM) while running all bench, integration, migration and UI tests on a separate TEST_DEVICE (physical laptop/desktop) over a private mesh VPN. Use when setting up, extending, debugging or operating such a two-machine dev/test split - parallel feature lanes, golden database copies, restricted SSH dispatch, rootless containers, real-data safety, test evidence - or when asked where a test or bench should run.
+description: Architecture and operating rules for developing on an always-on DEV_SERVER (cloud VM) while running all bench, integration, migration and UI tests on a separate TEST_DEVICE (physical laptop/desktop) over a private mesh VPN. Use when setting up, extending, debugging or operating such a two-machine dev/test split - parallel feature lanes, golden database copies, restricted SSH dispatch, rootless containers, real-data safety, test evidence, several projects on one test device, and the ledger of every bench created and torn down - or when asked where a test or bench should run.
 ---
 
 # split-host-devtest
@@ -22,7 +22,9 @@ The agent always runs the tests, and always on TEST_DEVICE, driven from the DEV_
 6. **Tests are code.** Specs, fixtures (seed or SKIP), acceptance files and evidence (commit, lane, image, golden fingerprint, JUnit, screenshots, traces) live in repos and artifact folders. No fixed sleeps.
 7. **What ships is what is tested.** One lockfile, pinned runtime, frozen installs, CI builds the frontend, every builder uses the same recipe, test env file only.
 8. **Teardown.** The agent removes what it created through the dispatcher (lanes, lane data, superseded golden) without asking and leaves a one-line note. Exception: a BROKEN lane whose logs may still be needed (ask first). It never touches BASE_ENV, CI slots, DB servers, proxies or shared images. Anything else not created through the dispatcher needs explicit per-item confirmation.
-9. **Look before changing.** Show scripts before running them, keep steps small and reversible, measure before optimising, verify claims before relying on them, keep docs consistent with reality.
+9. **Projects are namespaces.** Every job and lane belongs to a project with its own profile (image, framework version, data class `real` or `fictional`, golden source, caps). On TEST_DEVICE everything lives under `projects/<project>/{golden,lanes,jobs}`; containers are named and labelled per project. A `fictional` project never receives real data.
+10. **Every bench is in the ledger.** The dispatcher refuses work without `--project` and `--why`, and appends `requested / routed / created / synced / tested / reset / renewed / failed / torn_down` events to an append-only ledger on DEV_SERVER (with a device-side copy). Every `created` ends in one `torn_down`. Reports quote ledger ids.
+11. **Look before changing.** Show scripts before running them, keep steps small and reversible, measure before optimising, verify claims before relying on them, keep docs consistent with reality.
 
 ## Where to read next
 
@@ -34,11 +36,12 @@ The agent always runs the tests, and always on TEST_DEVICE, driven from the DEV_
 | Threat model, forced-command design, egress gating, data at rest, hardening, LLM data flow, anonymisation | [references/security-and-data.md](references/security-and-data.md) |
 | Measuring, time sinks, RAM/disk budgets, dev server safety, laptop specifics, pilot gate | [references/sizing-and-performance.md](references/sizing-and-performance.md) |
 | Phased setup from scratch, decision register, daily operating rules, lessons learned | [references/rollout-and-decisions.md](references/rollout-and-decisions.md) |
+| Several projects on one device: profiles, folder layout, naming, the bench ledger and its queries | [references/projects-and-ledger.md](references/projects-and-ledger.md) |
 
 ## Quick workflow: test a feature branch
 
 1. On DEV_SERVER: work in a git worktree; run static checks and DB-free unit tests there.
-2. `lane-up <branch>` -> dispatcher preflights TEST_DEVICE, checks the golden fingerprint against BASE_ENV (rebuilds golden if stale), creates the lane from a golden copy.
+2. `lane-up --project <p> --why "<purpose>" <branch>` -> dispatcher preflights TEST_DEVICE, checks the golden fingerprint against BASE_ENV (rebuilds golden if stale), creates the lane from a golden copy.
 3. Build the frontend on DEV_SERVER with the pinned recipe and test env; `sync` code and built assets to the lane.
 4. `test <acceptance-file>` -> specs run on TEST_DEVICE inside the lane's pod; evidence returns to DEV_SERVER.
 5. Iterate with `sync` + `test`; `reset` when data needs to be clean again.

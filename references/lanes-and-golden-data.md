@@ -57,7 +57,8 @@ Recommended: row counts plus max-modified over key tables for the routine check;
 Each running lane needs its own DB server, and two DB servers cannot share one datadir. Choose:
 
 - **Plain copy (`cp` of the clean-shutdown datadir):** always works; costs disk and seconds. The default.
-- **Overlay mount** (copy-on-write layer per lane): near-instant. Use only after verifying that the golden layer stays read-only, the lane DB starts cleanly, and reset discards the upper layer.
+- **Reflink copy** (`cp --reflink=auto` on btrfs/XFS): near-instant and safe, because blocks are shared until written. Prefer it when the device filesystem supports it.
+- **Overlay mount** (copy-on-write layer per lane): cheap to create, but InnoDB-style engines copy a whole tablespace or log file up on its first write, and startup already writes some. Write-heavy tests approach the cost of a plain copy. Some kernels also have direct-I/O issues on overlayfs, so verify the DB's flush method works. Use only after verifying that the golden layer stays read-only, the lane DB starts cleanly, and reset discards the upper layer.
 
 Copy only from a cleanly stopped golden.
 

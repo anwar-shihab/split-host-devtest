@@ -39,8 +39,9 @@ Out of scope: a fully compromised DEV_SERVER root account, which also compromise
 - Rootless Podman or Docker, with no root daemon and no sudo needed on TEST_DEVICE.
 - Network `none` for any bench holding real data. Browser sidecars share the pod's namespace and get no external network either.
 - All capabilities dropped; `no-new-privileges` set; user namespace remapped (rootless).
-- Memory and CPU caps per container, sized to the device (see the resource sizing reference). Browsers need `--shm-size=1g` or `--disable-dev-shm-usage`. Under cap-drop ALL, the browser may need `--no-sandbox`; accept this only because the container is the sandbox.
+- Memory and CPU caps per container, sized to the device (see the resource sizing reference). Browsers need more shared memory: in a pod, containers share the pod's IPC namespace, so set `--shm-size=1g` on `podman pod create` (a per-container flag has no effect), or launch the browser with `--disable-dev-shm-usage`. Under cap-drop ALL, the browser may need `--no-sandbox`; accept this only because the container is the sandbox.
 - Writable paths limited to named volumes for that lane.
+- No published ports. All access to a lane goes through the forced-command verbs, which `podman exec` into the pod; the browser sidecar reaches the app over the pod's loopback.
 
 ## Data egress inventory and gating
 

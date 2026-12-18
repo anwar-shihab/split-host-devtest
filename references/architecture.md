@@ -66,8 +66,8 @@ Sizing formula: see lanes-and-golden-data.md section 7 (it keeps 20 percent head
 
 - Rootless Podman: no root daemon, runs without sudo, Docker-compatible CLI. Same image digest on both hosts.
 - One container per bench, holding DB, cache and app together. Avoid multi-container compose stacks per bench: each one multiplies RAM on a limited device.
-- Browser runner as a sidecar in the same pod. It shares the pod network namespace, which still has no external route. Set shared memory size (1 GB) or disable dev-shm usage. Browsers under dropped capabilities need no-sandbox flags. Count its RAM per lane.
-- Network none for any bench holding real data. External egress is granted only after hardening (below).
+- Browser runner as a sidecar in the same pod. It shares the pod network namespace, which still has no external route. Set shared memory size (1 GB) on the pod itself (containers share the pod's IPC namespace) or disable dev-shm usage in the browser. Browsers under dropped capabilities need no-sandbox flags. Count its RAM per lane.
+- Network none for any bench holding real data. External egress is granted only after hardening (below). No published ports: the dispatcher reaches a lane only through its verbs, which exec into the pod.
 - Container hardening: all capabilities dropped, no-new-privileges, unprivileged user inside a user namespace, memory and CPU caps, read-only root where practical.
 - Lanes carry a distinct label and ID pattern, are excluded from orphan-volume sweeps and short job TTLs, have an idle TTL of 24 hours or less, and need an explicit `renew` to extend.
 
@@ -90,7 +90,7 @@ Sizing formula: see lanes-and-golden-data.md section 7 (it keeps 20 percent head
 ## Failover rules
 
 - Never silent. If TEST_DEVICE is unreachable, report it. Local execution on DEV_SERVER needs an explicit user flag.
-- Automatic failover may start only after the remote watchdog deadline has passed, so a rerun never overlaps a still-running remote job. The wait must be unconditional. A conditional wait was a real bug that effectively disabled the guard.
+- Automatic failover may start only after the remote watchdog deadline has passed, so a rerun never overlaps a still-running remote job. The wait must be unconditional: making it depend on the task kind or a config list can silently disable the guard.
 - Every remote job has a deadline. The watchdog kills the job's container at the deadline. A missing heartbeat counts as dead only after the deadline.
 - `cancel` is idempotent.
 
